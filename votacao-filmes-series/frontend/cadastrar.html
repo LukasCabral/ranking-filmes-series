@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastrar Filme ou Série</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Cadastrar Filme ou Série</h1>
+    <nav>
+      <a href="index.html">Lista</a>
+      <a href="cadastrar.html" class="active">Cadastrar Novo</a>
+    </nav>
+  </header>
+  <main>
+    <form id="form-cadastro">
+      <label>
+        Título (obrigatório):
+        <input type="text" name="titulo" required />
+      </label>
+      <label>
+        Gênero (obrigatório):
+        <input type="text" name="genero" required />
+      </label>
+      <label>
+        URL da Imagem (obrigatório):
+        <input type="url" name="imagem" required />
+      </label>
+      <label>
+        Descrição (opcional):
+        <textarea name="descricao"></textarea>
+      </label>
+      <button type="submit" class="btn-neon">Cadastrar</button>
+    </form>
+    <p id="msg-sucesso" class="sucesso"></p>
+    <p id="msg-erro" class="erro"></p>
+  </main>
+  <script>
+    const form = document.getElementById('form-cadastro');
+    const msgSucesso = document.getElementById('msg-sucesso');
+    const msgErro = document.getElementById('msg-erro');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      msgSucesso.textContent = '';
+      msgErro.textContent = '';
+      const data = {
+        titulo: form.titulo.value.trim(),
+        genero: form.genero.value.trim(),
+        imagem: form.imagem.value.trim(),
+        descricao: form.descricao.value.trim(),
+      };
+      try {
+        const res = await fetch('http://localhost:3001/api/itens', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          msgErro.textContent = err.error || 'Erro ao cadastrar';
+          return;
+        }
+        msgSucesso.textContent = 'Item cadastrado com sucesso!';
+        form.reset();
+      } catch (err) {
+        msgErro.textContent = 'Erro ao conectar com o servidor.';
+      }
+    });
+  </script>
+</body>
+</html>
